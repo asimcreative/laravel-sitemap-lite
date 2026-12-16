@@ -35,7 +35,7 @@ final class UrlSet implements Countable, IteratorAggregate, Responsable
      */
     public function add(Url|string|iterable $url): self
     {
-        if ($url instanceof Url || is_string($url) || (is_array($url) && isset($url['loc']))) {
+        if ($url instanceof Url || is_string($url) || (is_array($url) && ! array_is_list($url))) {
             $url = Url::from($url);
             $this->urls[$url->loc()] = $url;
 
