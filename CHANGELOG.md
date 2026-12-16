@@ -4,6 +4,16 @@ All notable changes to `asimcreative/laravel-sitemap-lite` are documented in thi
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## 1.0.1 - 2026-12-16
+
+### Security
+
+- In the default `all` mode, admin, backend, dashboard, internal, API, login, register, password, account, profile and settings routes, and routes behind `auth`, `guest`, `can`, `signed`, `verified`, `admin`, `role` or `permission` middleware (by alias or class name), are no longer added to the sitemap by accident. This built-in list applies even with a config file published from 1.0.0. Turn it off with `routes.exclude_sensitive => false`; a route marked with `->sitemap()` is still always added.
+
+### Changed
+
+- README: documents the sensitive-route list and recommends `marked` mode as an explicit allow-list; install from GitHub through a Composer VCS repository (the package is not on Packagist yet); removed the Packagist badges.
+
 ## 1.0.0 - 2026-12-16
 
 ### Added

@@ -1,10 +1,8 @@
 # Laravel Sitemap Lite
 
-[![Latest Version on Packagist](https://img.shields.io/packagist/v/asimcreative/laravel-sitemap-lite.svg?style=flat-square)](https://packagist.org/packages/asimcreative/laravel-sitemap-lite)
-[![PHP Version](https://img.shields.io/packagist/php-v/asimcreative/laravel-sitemap-lite.svg?style=flat-square)](https://packagist.org/packages/asimcreative/laravel-sitemap-lite)
+[![PHP Version](https://img.shields.io/badge/php-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net)
 [![Laravel](https://img.shields.io/badge/laravel-12.x%20%7C%2013.x-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com)
-[![Total Downloads](https://img.shields.io/packagist/dt/asimcreative/laravel-sitemap-lite.svg?style=flat-square)](https://packagist.org/packages/asimcreative/laravel-sitemap-lite)
-[![License](https://img.shields.io/packagist/l/asimcreative/laravel-sitemap-lite.svg?style=flat-square)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
 
 A lightweight XML sitemap builder for Laravel. It creates `sitemap.xml` from your routes, your Eloquent models and any custom URLs, with `lastmod`, `changefreq` and `priority`. Large sites are split into a sitemap index automatically at 50,000 URLs per file. Build it with `php artisan sitemap:build` or serve it from a cached route. No crawler, no headless browser, no extra dependencies.
 
@@ -33,15 +31,18 @@ php artisan sitemap:build
 - Automatic **sitemap index** with `sitemap-1.xml`, `sitemap-2.xml`... when there are more than 50,000 URLs (configurable)
 - `php artisan sitemap:build` writes to the `public` directory or any filesystem disk and removes leftover parts from earlier, bigger builds
 - Optional `GET /sitemap.xml` route that serves the built file, or builds on demand and caches it
-- Sensible route exclusions out of the box: `auth`, `signed` and `verified` routes, `api/*`, `up`, Telescope, Horizon, Livewire and more
+- Safe route defaults: admin, dashboard, login, account and API paths, and routes behind `auth`, `guest`, `can`, `signed` or `verified`, are never listed unless you mark them; also `up`, Telescope, Horizon, Livewire and more
 - Valid, escaped XML; relative paths are made absolute with `APP_URL`
 - Laravel 12 and 13, PHP 8.2+
 
 ## Installation
 
 ```bash
-composer require asimcreative/laravel-sitemap-lite
+composer config repositories.laravel-sitemap-lite vcs https://github.com/asimcreative/laravel-sitemap-lite
+composer require asimcreative/laravel-sitemap-lite:^1.0
 ```
+
+Not on Packagist yet, so Composer installs it straight from GitHub.
 
 Publish the config file:
 
@@ -78,7 +79,8 @@ By default (`'mode' => 'all'`) every route that
 - answers GET,
 - has no required parameters (optional ones are dropped: `/blog/{page?}` becomes `/blog`),
 - is not a redirect or the fallback route,
-- does not match `exclude_uris`, `exclude_names` or `exclude_middleware`
+- does not match `exclude_uris`, `exclude_names` or `exclude_middleware`,
+- is not a private route from the built-in sensitive list (below)
 
 is added. Set details or opt out per route with the `sitemap()` macro:
 
@@ -89,7 +91,17 @@ Route::view('/delivery-cities', 'cities')->sitemap(['lastmod' => '2026-12-01']);
 Route::view('/thank-you', 'thanks')->sitemap(false);               // never listed
 ```
 
-With `'mode' => 'marked'` only routes with `->sitemap()` are added. A marked route is always added, even behind excluded middleware.
+With `'mode' => 'marked'` only routes with `->sitemap()` are added. A marked route is always added, even behind excluded middleware. Marked mode is an explicit allow-list, so it is the safest choice if your app has many private pages.
+
+#### Private routes are never listed by accident
+
+With `'exclude_sensitive' => true` (the default) these are skipped in `all` mode, on top of your own exclusion lists and even if you published an older config file without them:
+
+- URIs: `admin`, `administrator`, `backend`, `cp`, `panel`, `nova`, `filament`, `dashboard`, `internal`, `private`, `api`, `auth`, `oauth` (each with everything under it), `login`, `logout`, `register`, `signup`, `signin`, `forgot-password`, `reset-password`, `password/*`, `verify-email`, `email/*`, `two-factor*`, `user/*`, `account`, `profile` and `settings` (with everything under them)
+- Route names: `admin`, `admin.*`, `dashboard`, `dashboard.*`, `login`, `logout`, `register`, `password.*`, `verification.*`, `two-factor.*`, `profile.*`, `filament.*`, `nova.*`
+- Middleware, by alias or class: `auth` (any guard), `auth.basic`, `auth.session`, `guest`, `can`, `signed`, `verified`, `password.confirm`, `admin`, `role`, `permission`, `role_or_permission`
+
+To list one of these on purpose, mark the route with `->sitemap()`. Set `'exclude_sensitive' => false` only if you want to rely on your own lists alone. Private pages behind a custom middleware alias that is not listed here still need to go into `exclude_middleware`, so check the output once with `php artisan sitemap:build` before you submit it.
 
 ### Models
 
@@ -168,6 +180,7 @@ return [
     'routes' => [
         'enabled' => true,
         'mode' => 'all',                              // all | marked
+        'exclude_sensitive' => true,                  // built-in private routes, see above
         'exclude_uris' => ['api/*', 'up', 'sitemap*.xml', '_ignition/*', '_debugbar/*', 'sanctum/*',
                            'livewire/*', 'telescope*', 'horizon*', 'pulse*', 'storage/*'],
         'exclude_names' => ['password.*', 'verification.*', 'logout'],
@@ -265,7 +278,7 @@ composer install
 composer test
 ```
 
-The suite covers URL rendering and validation, route collection and exclusions, models, custom URLs, index splitting at 50,000 URLs, writing and cleaning files, the artisan command and the cached serving route.
+The suite covers URL rendering and validation, route collection and exclusions (including the built-in sensitive routes), models, custom URLs, index splitting at 50,000 URLs, writing and cleaning files, the artisan command and the cached serving route.
 
 ## Changelog
 

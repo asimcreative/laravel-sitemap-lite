@@ -58,6 +58,15 @@ return [
     | mode "all": every such route, minus the exclusions below and routes
     |             marked ->sitemap(false).
     | mode "marked": only routes marked with ->sitemap() or ->sitemap([...]).
+    |              This is an explicit allow-list and the safest choice.
+    |
+    | exclude_sensitive: also skip a built-in list of private routes, even if
+    | the lists below are edited: admin, backend, dashboard, internal, api,
+    | login, register, password, account, profile and settings paths, the
+    | matching route names, and routes behind auth, guest, can, signed,
+    | verified, admin, role or permission middleware (alias or class). See
+    | RouteCollector::SENSITIVE_* for the full lists. A route marked with
+    | ->sitemap() is always added.
     |
     */
 
@@ -65,6 +74,8 @@ return [
         'enabled' => true,
 
         'mode' => 'all',
+
+        'exclude_sensitive' => true,
 
         // URI patterns (Str::is) that are never added.
         'exclude_uris' => [
