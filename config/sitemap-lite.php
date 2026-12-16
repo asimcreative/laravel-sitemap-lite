@@ -19,14 +19,15 @@ return [
     | Output
     |--------------------------------------------------------------------------
     |
-    | php artisan sitemap:build writes "path" on "disk". When there are more
-    | URLs than max_urls_per_file, "path" becomes a sitemap index and the
-    | URLs go into sitemap-1.xml, sitemap-2.xml... next to it. The protocol
-    | limit is 50,000 URLs per file.
+    | php artisan sitemap:build writes "path" into the public directory, or
+    | onto a filesystem disk when "disk" is set. When there are more URLs
+    | than max_urls_per_file, "path" becomes a sitemap index and the URLs go
+    | into sitemap-1.xml, sitemap-2.xml... next to it. The protocol limit is
+    | 50,000 URLs per file.
     |
     */
 
-    'disk' => env('SITEMAP_DISK', 'public'),
+    'disk' => env('SITEMAP_DISK'),
 
     'path' => env('SITEMAP_PATH', 'sitemap.xml'),
 
