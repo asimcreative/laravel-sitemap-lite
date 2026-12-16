@@ -23,6 +23,46 @@ final class RouteCollector
     public const ACTION_KEY = 'sitemap';
 
     /**
+     * URI patterns that are never listed while routes.exclude_sensitive is on
+     * (the default), whatever the published config contains.
+     */
+    public const SENSITIVE_URIS = [
+        'admin', 'admin/*', 'administrator', 'administrator/*', 'backend', 'backend/*',
+        'cp', 'cp/*', 'panel', 'panel/*', 'nova', 'nova/*', 'filament', 'filament/*',
+        'dashboard', 'dashboard/*', 'internal', 'internal/*', 'private', 'private/*',
+        'api', 'api/*', 'auth', 'auth/*', 'oauth', 'oauth/*',
+        'login', 'login/*', 'logout', 'register', 'register/*', 'signup', 'signin',
+        'forgot-password', 'reset-password', 'reset-password/*', 'password', 'password/*',
+        'verify-email', 'verify-email/*', 'email/*', 'two-factor*', 'user/*',
+        'account', 'account/*', 'profile', 'profile/*', 'settings', 'settings/*',
+    ];
+
+    /**
+     * Route name patterns that are never listed while routes.exclude_sensitive is on.
+     */
+    public const SENSITIVE_NAMES = [
+        'admin', 'admin.*', 'dashboard', 'dashboard.*', 'login', 'login.*', 'logout', 'register', 'register.*',
+        'password.*', 'verification.*', 'two-factor.*', 'profile.*', 'filament.*', 'nova.*',
+    ];
+
+    /**
+     * Middleware (alias or class) whose routes are never listed while
+     * routes.exclude_sensitive is on. "auth:sanctum" matches "auth".
+     */
+    public const SENSITIVE_MIDDLEWARE = [
+        'auth', 'auth.basic', 'auth.session', 'can', 'signed', 'verified', 'password.confirm', 'guest',
+        'admin', 'role', 'permission', 'role_or_permission',
+        \Illuminate\Auth\Middleware\Authenticate::class,
+        \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
+        \Illuminate\Auth\Middleware\Authorize::class,
+        \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
+        \Illuminate\Auth\Middleware\RedirectIfAuthenticated::class,
+        \Illuminate\Auth\Middleware\RequirePassword::class,
+        \Illuminate\Routing\Middleware\ValidateSignature::class,
+        \Illuminate\Session\Middleware\AuthenticateSession::class,
+    ];
+
+    /**
      * @param  array<string, mixed>  $config  The sitemap-lite.routes config
      */
     public function __construct(
@@ -142,8 +182,19 @@ final class RouteCollector
     {
         $uri = ltrim((string) (parse_url($path, PHP_URL_PATH) ?? $path), '/');
         $uri = $uri === '' ? '/' : $uri;
+        $sensitive = (bool) ($this->config['exclude_sensitive'] ?? true);
 
-        foreach ((array) ($this->config['exclude_uris'] ?? []) as $pattern) {
+        $uriPatterns = (array) ($this->config['exclude_uris'] ?? []);
+        $namePatterns = (array) ($this->config['exclude_names'] ?? []);
+        $blocked = array_map('strval', (array) ($this->config['exclude_middleware'] ?? []));
+
+        if ($sensitive) {
+            $uriPatterns = [...$uriPatterns, ...self::SENSITIVE_URIS];
+            $namePatterns = [...$namePatterns, ...self::SENSITIVE_NAMES];
+            $blocked = [...$blocked, ...self::SENSITIVE_MIDDLEWARE];
+        }
+
+        foreach ($uriPatterns as $pattern) {
             if (Str::is(ltrim((string) $pattern, '/') ?: '/', $uri)) {
                 return true;
             }
@@ -152,19 +203,19 @@ final class RouteCollector
         $name = $route->getName();
 
         if ($name !== null) {
-            foreach ((array) ($this->config['exclude_names'] ?? []) as $pattern) {
+            foreach ($namePatterns as $pattern) {
                 if (Str::is((string) $pattern, $name)) {
                     return true;
                 }
             }
         }
 
-        $blocked = array_map('strval', (array) ($this->config['exclude_middleware'] ?? []));
-
         foreach ($route->gatherMiddleware() as $middleware) {
             if (! is_string($middleware)) {
                 continue;
             }
+
+            $middleware = ltrim($middleware, '\\');
 
             if (in_array(Str::before($middleware, ':'), $blocked, true) || in_array($middleware, $blocked, true)) {
                 return true;
