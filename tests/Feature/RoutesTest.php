@@ -41,8 +41,8 @@ final class RoutesTest extends TestCase
         $locs = $this->builder()->build()->all();
         $locs = array_map(fn ($url) => $url->loc(), $locs);
 
-        // Laravel keeps routes with a fixed domain ahead of the others.
-        $this->assertSame([
+        // Route order differs between Laravel versions (domain routes may come first).
+        $this->assertEqualsCanonicalizing([
             'https://shop.example.com/deals',
             'https://example.com/',
             'https://example.com/about',
