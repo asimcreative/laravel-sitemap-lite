@@ -107,9 +107,11 @@ final class RouteCollector
             return null;
         }
 
+        // Route::redirect() and Route::permanentRedirect() point elsewhere.
         $uses = $route->getAction('uses');
+        $uses = is_string($uses) ? ltrim($uses, '\\') : null;
 
-        if (is_string($uses) && (str_starts_with($uses, RedirectController::class) || str_starts_with($uses, Redirector::class))) {
+        if ($uses !== null && (str_starts_with($uses, RedirectController::class) || str_starts_with($uses, Redirector::class))) {
             return null;
         }
 
