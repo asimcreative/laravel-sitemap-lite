@@ -1,0 +1,71 @@
+{
+    "name": "asimcreative/laravel-sitemap-lite",
+    "description": "Lightweight XML sitemap builder for Laravel: sitemap.xml from routes, Eloquent models (Sitemapable) and custom URLs, with lastmod, changefreq and priority, automatic sitemap index splitting at 50,000 URLs, an artisan sitemap:build command and optional cached serving.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "laravel",
+        "sitemap",
+        "sitemap-xml",
+        "xml-sitemap",
+        "sitemap-index",
+        "seo",
+        "eloquent",
+        "artisan"
+    ],
+    "homepage": "https://github.com/asimcreative/laravel-sitemap-lite",
+    "authors": [
+        {
+            "name": "Muhammad Asim Saleem",
+            "homepage": "https://www.asimsaleem.dev",
+            "role": "Developer"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/asimcreative/laravel-sitemap-lite/issues",
+        "source": "https://github.com/asimcreative/laravel-sitemap-lite"
+    },
+    "require": {
+        "php": "^8.2",
+        "illuminate/cache": "^12.0 || ^13.0",
+        "illuminate/console": "^12.0 || ^13.0",
+        "illuminate/contracts": "^12.0 || ^13.0",
+        "illuminate/database": "^12.0 || ^13.0",
+        "illuminate/filesystem": "^12.0 || ^13.0",
+        "illuminate/http": "^12.0 || ^13.0",
+        "illuminate/routing": "^12.0 || ^13.0",
+        "illuminate/support": "^12.0 || ^13.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^10.0 || ^11.0",
+        "phpunit/phpunit": "^11.0 || ^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "AsimCreative\\SitemapLite\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "AsimCreative\\SitemapLite\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "AsimCreative\\SitemapLite\\SitemapLiteServiceProvider"
+            ],
+            "aliases": {
+                "Sitemap": "AsimCreative\\SitemapLite\\Facades\\Sitemap"
+            }
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
