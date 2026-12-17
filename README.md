@@ -1,13 +1,14 @@
-# Laravel Sitemap Lite
+# Laravel Sitemap Lite: XML sitemap generator for Laravel routes and Eloquent models
 
-[![CI](https://github.com/asimcreative/laravel-sitemap-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/laravel-sitemap-lite/actions/workflows/ci.yml)
-[![Latest Version](https://img.shields.io/packagist/v/asimcreative/laravel-sitemap-lite.svg)](https://packagist.org/packages/asimcreative/laravel-sitemap-lite)
-[![Total Downloads](https://img.shields.io/packagist/dt/asimcreative/laravel-sitemap-lite.svg)](https://packagist.org/packages/asimcreative/laravel-sitemap-lite)
-[![PHP Version](https://img.shields.io/badge/php-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net)
-[![Laravel](https://img.shields.io/badge/laravel-12.x%20%7C%2013.x-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
+Laravel Sitemap Lite is a free, open-source XML sitemap builder for Laravel 12 and 13 that creates `sitemap.xml` from your routes, your Eloquent models and any custom URLs, with `lastmod`, `changefreq` and `priority`, and splits large sites into a sitemap index at 50,000 URLs per file. It is built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
 
-A lightweight XML sitemap builder for Laravel. It creates `sitemap.xml` from your routes, your Eloquent models and any custom URLs, with `lastmod`, `changefreq` and `priority`. Large sites are split into a sitemap index automatically at 50,000 URLs per file. Build it with `php artisan sitemap:build` or serve it from a cached route. No crawler, no headless browser, no extra dependencies.
+[![CI](https://github.com/asimcreative/laravel-sitemap-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/laravel-sitemap-lite/actions/workflows/ci.yml) [![Latest Version](https://img.shields.io/packagist/v/asimcreative/laravel-sitemap-lite.svg)](https://packagist.org/packages/asimcreative/laravel-sitemap-lite) [![Total Downloads](https://img.shields.io/packagist/dt/asimcreative/laravel-sitemap-lite.svg)](https://packagist.org/packages/asimcreative/laravel-sitemap-lite) [![PHP Version](https://img.shields.io/badge/php-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net) [![Laravel](https://img.shields.io/badge/laravel-12.x%20%7C%2013.x-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
+
+```bash
+composer require asimcreative/laravel-sitemap-lite
+```
+
+Build it with `php artisan sitemap:build` or serve it from a cached route. No crawler, no headless browser, no extra dependencies.
 
 ```php
 class Post extends Model implements Sitemapable
@@ -256,19 +257,36 @@ $files = Sitemap::files();   // ['sitemap.xml' => '<?xml ...']
 
 ## FAQ
 
-**Does it crawl my site?**
+### Is Laravel Sitemap Lite free?
+
+Yes. It is open source under the MIT License and installs from Packagist with `composer require asimcreative/laravel-sitemap-lite`.
+
+### Which Laravel and PHP versions are supported?
+
+Laravel 12 and 13 on PHP 8.2 or newer. CI runs the tests on PHP 8.2, 8.3 and 8.4 with Laravel 12, on PHP 8.3 and 8.4 with Laravel 13, and once with the lowest allowed dependency versions.
+
+### How is this different from spatie/laravel-sitemap?
+
+Spatie's package can crawl your site to find pages and supports extra tags such as images and alternate languages. This package does not crawl: it builds the sitemap from your routes, `Sitemapable` models and custom URLs, sticks to the core sitemap protocol and has no extra dependencies.
+
+### Does it crawl my site?
+
 No. It reads your route list, your models and the URLs you give it. That makes it fast and predictable, and it works before the site is live.
 
-**What about the 50 MB size limit?**
+### What about the 50 MB size limit?
+
 The protocol allows 50,000 URLs and 50 MB (uncompressed) per file. At 50,000 URLs a file is usually 5-10 MB, well under the limit. If your URLs are unusually long, lower `max_urls_per_file`.
 
-**Does Google use `changefreq` and `priority`?**
+### Does Google use `changefreq` and `priority`?
+
 Google says it ignores both and uses `lastmod` when it is accurate. Other search engines may still read them, so they are supported but optional. Set a real `lastmod` (such as `updated_at`) where you can.
 
-**My routes are cached. Does that matter?**
+### My routes are cached. Does that matter?
+
 `sitemap:build` works with cached routes, including the `->sitemap()` options. The serving route is registered by the package's service provider, so run `php artisan route:cache` after turning `SITEMAP_SERVE` on.
 
-**Can I add image or hreflang tags?**
+### Can I add image or hreflang tags?
+
 Not in this lite package. It sticks to the core sitemap protocol. For hreflang, return one URL per language from `toSitemapUrl()`.
 
 ## Testing
