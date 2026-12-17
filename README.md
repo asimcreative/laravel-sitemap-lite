@@ -1,11 +1,6 @@
 # Laravel Sitemap Lite
 
-[![CI](https://github.com/asimcreative/laravel-sitemap-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/laravel-sitemap-lite/actions/workflows/ci.yml)
-[![Latest Version](https://img.shields.io/packagist/v/asimcreative/laravel-sitemap-lite.svg)](https://packagist.org/packages/asimcreative/laravel-sitemap-lite)
-[![Total Downloads](https://img.shields.io/packagist/dt/asimcreative/laravel-sitemap-lite.svg)](https://packagist.org/packages/asimcreative/laravel-sitemap-lite)
-[![PHP Version](https://img.shields.io/badge/php-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net)
-[![Laravel](https://img.shields.io/badge/laravel-12.x%20%7C%2013.x-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
+[![CI](https://github.com/asimcreative/laravel-sitemap-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/laravel-sitemap-lite/actions/workflows/ci.yml) [![Latest Version](https://img.shields.io/packagist/v/asimcreative/laravel-sitemap-lite.svg)](https://packagist.org/packages/asimcreative/laravel-sitemap-lite) [![Total Downloads](https://img.shields.io/packagist/dt/asimcreative/laravel-sitemap-lite.svg)](https://packagist.org/packages/asimcreative/laravel-sitemap-lite) [![PHP Version](https://img.shields.io/badge/php-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net) [![Laravel](https://img.shields.io/badge/laravel-12.x%20%7C%2013.x-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
 
 A lightweight XML sitemap builder for Laravel. It creates `sitemap.xml` from your routes, your Eloquent models and any custom URLs, with `lastmod`, `changefreq` and `priority`. Large sites are split into a sitemap index automatically at 50,000 URLs per file. Build it with `php artisan sitemap:build` or serve it from a cached route. No crawler, no headless browser, no extra dependencies.
 
@@ -256,20 +251,15 @@ $files = Sitemap::files();   // ['sitemap.xml' => '<?xml ...']
 
 ## FAQ
 
-**Does it crawl my site?**
-No. It reads your route list, your models and the URLs you give it. That makes it fast and predictable, and it works before the site is live.
+**Does it crawl my site?** No. It reads your route list, your models and the URLs you give it. That makes it fast and predictable, and it works before the site is live.
 
-**What about the 50 MB size limit?**
-The protocol allows 50,000 URLs and 50 MB (uncompressed) per file. At 50,000 URLs a file is usually 5-10 MB, well under the limit. If your URLs are unusually long, lower `max_urls_per_file`.
+**What about the 50 MB size limit?** The protocol allows 50,000 URLs and 50 MB (uncompressed) per file. At 50,000 URLs a file is usually 5-10 MB, well under the limit. If your URLs are unusually long, lower `max_urls_per_file`.
 
-**Does Google use `changefreq` and `priority`?**
-Google says it ignores both and uses `lastmod` when it is accurate. Other search engines may still read them, so they are supported but optional. Set a real `lastmod` (such as `updated_at`) where you can.
+**Does Google use `changefreq` and `priority`?** Google says it ignores both and uses `lastmod` when it is accurate. Other search engines may still read them, so they are supported but optional. Set a real `lastmod` (such as `updated_at`) where you can.
 
-**My routes are cached. Does that matter?**
-`sitemap:build` works with cached routes, including the `->sitemap()` options. The serving route is registered by the package's service provider, so run `php artisan route:cache` after turning `SITEMAP_SERVE` on.
+**My routes are cached. Does that matter?** `sitemap:build` works with cached routes, including the `->sitemap()` options. The serving route is registered by the package's service provider, so run `php artisan route:cache` after turning `SITEMAP_SERVE` on.
 
-**Can I add image or hreflang tags?**
-Not in this lite package. It sticks to the core sitemap protocol. For hreflang, return one URL per language from `toSitemapUrl()`.
+**Can I add image or hreflang tags?** Not in this lite package. It sticks to the core sitemap protocol. For hreflang, return one URL per language from `toSitemapUrl()`.
 
 ## Testing
 
