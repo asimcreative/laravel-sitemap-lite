@@ -36,7 +36,7 @@ php artisan sitemap:build
 - `php artisan sitemap:build` writes to the `public` directory or any filesystem disk and removes leftover parts from earlier, bigger builds
 - Optional `GET /sitemap.xml` route that serves the built file, or builds on demand and caches it
 - Safe route defaults: admin, dashboard, login, account and API paths, and routes behind `auth`, `guest`, `can`, `signed` or `verified`, are never listed unless you mark them; also `up`, Telescope, Horizon, Livewire and more
-- Valid, escaped XML; relative paths are made absolute with `APP_URL`
+- Valid, escaped XML; relative paths are made absolute with `APP_URL`, and non-ASCII characters (such as an Urdu slug) and spaces in a URL are percent-encoded
 - Laravel 12 and 13, PHP 8.2+
 
 ## Installation

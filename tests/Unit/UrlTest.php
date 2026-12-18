@@ -25,6 +25,21 @@ final class UrlTest extends TestCase
         );
     }
 
+    public function test_non_ascii_characters_and_spaces_are_percent_encoded(): void
+    {
+        $this->assertSame(
+            '<url><loc>https://example.com/blog/%D8%A7%D8%B1%D8%AF%D9%88-%D8%B3%D9%84%DA%AF?q=caf%C3%A9%20au%20lait&amp;p=1</loc></url>',
+            Url::make('https://example.com/blog/اردو-سلگ?q=café au lait&p=1')->toXml(),
+        );
+    }
+
+    public function test_existing_escapes_ascii_and_the_host_are_left_alone(): void
+    {
+        $this->assertSame('https://example.com/a%20b/c-d_e~f?x=%D8%A7#top', Url::encode('https://example.com/a%20b/c-d_e~f?x=%D8%A7#top'));
+        $this->assertSame('/%C3%BCber', Url::encode('/über'));
+        $this->assertSame('https://bücher.example/%C3%BC', Url::encode('https://bücher.example/ü'));
+    }
+
     public function test_optional_tags_are_left_out(): void
     {
         $this->assertSame('<url><loc>https://example.com/</loc></url>', Url::make('https://example.com/')->toXml());
