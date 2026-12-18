@@ -140,9 +140,26 @@ final class Url
         return $this->priority;
     }
 
+    /**
+     * Percent-encode what the sitemap protocol does not allow unescaped in
+     * a URL: non-ASCII characters (an Urdu or accented slug), spaces and
+     * control characters. Existing %XX escapes are left alone, and so is the
+     * host of an absolute URL (use its punycode form for a non-ASCII domain).
+     */
+    public static function encode(string $loc): string
+    {
+        $prefix = preg_match('#^[a-z][a-z0-9+.-]*://[^/?\#]*#i', $loc, $match) === 1 ? $match[0] : '';
+
+        return $prefix.preg_replace_callback(
+            '/[^\x21-\x7E]+/',
+            static fn (array $chars): string => rawurlencode($chars[0]),
+            substr($loc, strlen($prefix)),
+        );
+    }
+
     public function toXml(): string
     {
-        $xml = '<url><loc>'.Xml::escape($this->loc).'</loc>';
+        $xml = '<url><loc>'.Xml::escape(self::encode($this->loc)).'</loc>';
 
         if ($this->lastModified !== null) {
             $xml .= '<lastmod>'.$this->lastModified->format(DateTimeInterface::ATOM).'</lastmod>';

@@ -4,6 +4,12 @@ All notable changes to `asimcreative/laravel-sitemap-lite` are documented in thi
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- Non-ASCII characters (for example an Urdu or accented slug), spaces and control characters in a URL are now percent-encoded in `<loc>`, as the sitemap protocol requires. Existing `%XX` escapes and the host name are left unchanged. Added `Url::encode()`.
+
 ## 1.0.1 - 2026-12-16
 
 ### Security
