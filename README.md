@@ -100,7 +100,7 @@ With `'exclude_sensitive' => true` (the default) these are skipped in `all` mode
 
 - URIs: `admin`, `administrator`, `backend`, `cp`, `panel`, `nova`, `filament`, `dashboard`, `internal`, `private`, `api`, `auth`, `oauth` (each with everything under it), `login`, `logout`, `register`, `signup`, `signin`, `forgot-password`, `reset-password`, `password/*`, `verify-email`, `email/*`, `two-factor*`, `user/*`, `account`, `profile` and `settings` (with everything under them)
 - Route names: `admin`, `admin.*`, `dashboard`, `dashboard.*`, `login`, `logout`, `register`, `password.*`, `verification.*`, `two-factor.*`, `profile.*`, `filament.*`, `nova.*`
-- Middleware, by alias or class: `auth` (any guard), `auth.basic`, `auth.session`, `guest`, `can`, `signed`, `verified`, `password.confirm`, `admin`, `role`, `permission`, `role_or_permission`
+- Middleware, by alias or class: `auth` (any guard), `auth.basic`, `auth.session`, `guest`, `can`, `signed`, `verified`, `password.confirm`, `admin`, `role`, `permission`, `role_or_permission`. A route behind a middleware group that contains one of these is skipped too
 
 To list one of these on purpose, mark the route with `->sitemap()`. Set `'exclude_sensitive' => false` only if you want to rely on your own lists alone. Private pages behind a custom middleware alias that is not listed here still need to go into `exclude_middleware`, so check the output once with `php artisan sitemap:build` before you submit it.
 

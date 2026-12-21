@@ -210,11 +210,7 @@ final class RouteCollector
             }
         }
 
-        foreach ($route->gatherMiddleware() as $middleware) {
-            if (! is_string($middleware)) {
-                continue;
-            }
-
+        foreach ($this->expandGroups($route->gatherMiddleware()) as $middleware) {
             $middleware = ltrim($middleware, '\\');
 
             if (in_array(Str::before($middleware, ':'), $blocked, true) || in_array($middleware, $blocked, true)) {
@@ -223,5 +219,35 @@ final class RouteCollector
         }
 
         return false;
+    }
+
+    /**
+     * Middleware names with groups replaced by their members, so a route in
+     * a custom group that contains "auth" counts as behind "auth". The group
+     * names stay in the list: they can be excluded too.
+     *
+     * @param  array<int, mixed>  $middleware
+     * @param  array<string, true>  $seen
+     * @return list<string>
+     */
+    private function expandGroups(array $middleware, array &$seen = []): array
+    {
+        $groups = $this->router->getMiddlewareGroups();
+        $names = [];
+
+        foreach ($middleware as $name) {
+            if (! is_string($name) || isset($seen[$name])) {
+                continue;
+            }
+
+            $seen[$name] = true;
+            $names[] = $name;
+
+            if (isset($groups[$name])) {
+                array_push($names, ...$this->expandGroups((array) $groups[$name], $seen));
+            }
+        }
+
+        return $names;
     }
 }
