@@ -72,6 +72,7 @@ final class BuilderTest extends TestCase
     {
         config()->set('sitemap-lite.urls', ['/']);
         url()->forceRootUrl(config('app.url'));
+        url()->forceScheme('https');
         Sitemap::using(fn (UrlSet $set) => $set->add(Url::make(url('/'))->priority(1.0)));
 
         $urls = array_values(Sitemap::build()->all());
