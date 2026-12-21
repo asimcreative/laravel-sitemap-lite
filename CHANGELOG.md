@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Fixed
 
 - Non-ASCII characters (for example an Urdu or accented slug), spaces and control characters in a URL are now percent-encoded in `<loc>`, as the sitemap protocol requires. Existing `%XX` escapes and the host name are left unchanged. Added `Url::encode()`.
+- The homepage is listed once. `url('/')` and `route('home')` return `https://example.com`, while `/` in the `urls` config becomes `https://example.com/`, so a sitemap using both had two entries for the same page. An absolute URL without a path now gets its slash.
 
 ### Security
 
