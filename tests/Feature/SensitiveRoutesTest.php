@@ -64,6 +64,34 @@ final class SensitiveRoutesTest extends TestCase
         ], $this->routeLocs());
     }
 
+    public function test_routes_in_a_middleware_group_that_contains_auth_are_not_listed(): void
+    {
+        $router = $this->app->make('router');
+        $router->middlewareGroup('signed-in', ['auth:web']);
+        $router->middlewareGroup('members', ['web', 'signed-in']);
+        $router->middlewareGroup('marketing', ['web', 'throttle:60,1']);
+
+        $router->get('/downloads', fn () => 'downloads')->middleware('members');
+        $router->get('/downloads/faq', fn () => 'faq')->middleware('members')->sitemap();
+        $router->get('/offers', fn () => 'offers')->middleware('marketing');
+
+        $locs = $this->routeLocs();
+
+        $this->assertNotContains('https://example.com/downloads', $locs);
+        $this->assertContains('https://example.com/downloads/faq', $locs, 'Marked routes are always listed.');
+        $this->assertContains('https://example.com/offers', $locs);
+    }
+
+    public function test_a_middleware_group_can_be_excluded_by_its_name(): void
+    {
+        $router = $this->app->make('router');
+        $router->middlewareGroup('staging', ['web']);
+        $router->get('/preview', fn () => 'preview')->middleware('staging');
+        config()->set('sitemap-lite.routes.exclude_middleware', ['staging']);
+
+        $this->assertNotContains('https://example.com/preview', $this->routeLocs());
+    }
+
     public function test_the_built_in_exclusions_can_be_turned_off(): void
     {
         config()->set('sitemap-lite.routes.exclude_sensitive', false);

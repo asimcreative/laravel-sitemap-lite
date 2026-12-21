@@ -10,6 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - Non-ASCII characters (for example an Urdu or accented slug), spaces and control characters in a URL are now percent-encoded in `<loc>`, as the sitemap protocol requires. Existing `%XX` escapes and the host name are left unchanged. Added `Url::encode()`.
 
+### Security
+
+- Routes behind a custom middleware group that contains `auth` (or any other excluded middleware, also through a nested group) are no longer listed in the sitemap. Only the group's own name was checked, so `/downloads` behind `Route::middleware('members')` was listed even though the `members` group requires a login.
+
 ## 1.0.1 - 2026-12-16
 
 ### Security
