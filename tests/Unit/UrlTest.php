@@ -66,6 +66,14 @@ final class UrlTest extends TestCase
         $this->assertSame('https://cdn.example.org/x', Url::make('https://cdn.example.org/x')->resolve('https://example.com')->loc());
     }
 
+    public function test_a_homepage_without_a_path_gets_its_slash(): void
+    {
+        $this->assertSame('https://example.com/', Url::make('https://example.com')->resolve('https://example.com')->loc());
+        $this->assertSame('http://localhost:8000/', Url::make('http://localhost:8000')->resolve('https://example.com')->loc());
+        $this->assertSame('https://example.com/?lang=ur', Url::make('https://example.com?lang=ur')->resolve('https://example.com')->loc());
+        $this->assertSame('https://example.com/about', Url::make('https://example.com/about')->resolve('https://example.com')->loc());
+    }
+
     public function test_defaults_do_not_override_explicit_values(): void
     {
         $url = Url::make('/a')->priority(0.3)->withDefaults('daily', 0.5);

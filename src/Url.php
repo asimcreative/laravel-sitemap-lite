@@ -109,13 +109,17 @@ final class Url
     }
 
     /**
-     * Turn a relative path into an absolute URL.
+     * Turn a relative path into an absolute URL. The homepage always gets its
+     * slash: url('/') gives "https://example.com", which is the same page as
+     * "https://example.com/" and must not be listed twice.
      */
     public function resolve(string $baseUrl): self
     {
         if (! preg_match('#^https?://#i', $this->loc)) {
             $this->loc = rtrim($baseUrl, '/').'/'.ltrim($this->loc, '/');
         }
+
+        $this->loc = preg_replace('#^(https?://[^/?\#]+)(?=[?\#]|$)#i', '$1/', $this->loc);
 
         return $this;
     }

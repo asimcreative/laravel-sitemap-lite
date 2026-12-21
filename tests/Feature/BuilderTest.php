@@ -68,6 +68,19 @@ final class BuilderTest extends TestCase
         $this->assertSame(['https://example.com/en/faq', 'https://example.com/ur/faq'], $locs);
     }
 
+    public function test_the_homepage_is_listed_once(): void
+    {
+        config()->set('sitemap-lite.urls', ['/']);
+        url()->forceRootUrl(config('app.url'));
+        Sitemap::using(fn (UrlSet $set) => $set->add(Url::make(url('/'))->priority(1.0)));
+
+        $urls = array_values(Sitemap::build()->all());
+
+        $this->assertCount(1, $urls);
+        $this->assertSame('https://example.com/', $urls[0]->loc());
+        $this->assertSame(1.0, $urls[0]->getPriority());
+    }
+
     public function test_later_sources_override_earlier_ones(): void
     {
         config()->set('sitemap-lite.urls', [['loc' => '/about', 'priority' => 0.2]]);
