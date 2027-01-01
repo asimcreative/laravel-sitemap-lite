@@ -210,7 +210,14 @@ final class RouteCollector
             }
         }
 
+        // ->withoutMiddleware('auth') makes a route public again.
+        $removed = array_map($this->resolveAlias(...), $this->expandGroups($route->excludedMiddleware()));
+
         foreach ($this->expandGroups($route->gatherMiddleware()) as $middleware) {
+            if (in_array($this->resolveAlias($middleware), $removed, true)) {
+                continue;
+            }
+
             $middleware = ltrim($middleware, '\\');
 
             if (in_array(Str::before($middleware, ':'), $blocked, true) || in_array($middleware, $blocked, true)) {
@@ -219,6 +226,18 @@ final class RouteCollector
         }
 
         return false;
+    }
+
+    /**
+     * "auth" and Authenticate::class are the same middleware. Parameters are
+     * kept: removing "auth" does not remove "auth:web".
+     */
+    private function resolveAlias(string $middleware): string
+    {
+        [$name, $parameters] = array_pad(explode(':', $middleware, 2), 2, null);
+        $class = $this->router->getMiddleware()[$name] ?? $name;
+
+        return ltrim(is_string($class) ? $class : $name, '\\').($parameters === null ? '' : ':'.$parameters);
     }
 
     /**
