@@ -92,6 +92,32 @@ final class SensitiveRoutesTest extends TestCase
         $this->assertNotContains('https://example.com/preview', $this->routeLocs());
     }
 
+    public function test_middleware_removed_with_without_middleware_does_not_hide_a_route(): void
+    {
+        $router = $this->app->make('router');
+        $router->aliasMiddleware('auth', Authenticate::class);
+        $router->middlewareGroup('members', ['web', 'auth']);
+
+        $router->middleware('members')->group(function (Router $router): void {
+            $router->get('/plans', fn () => 'plans')->withoutMiddleware('auth');
+            $router->get('/pricing', fn () => 'pricing')->withoutMiddleware(Authenticate::class);
+            $router->get('/features', fn () => 'features')->withoutMiddleware('members');
+            $router->get('/invoices', fn () => 'invoices');
+            $router->get('/exports', fn () => 'exports')->middleware('verified')->withoutMiddleware('auth');
+        });
+        // Laravel keeps "auth:web" when only "auth" is removed.
+        $router->get('/orders', fn () => 'orders')->middleware('auth:web')->withoutMiddleware('auth');
+
+        $locs = $this->routeLocs();
+
+        $this->assertContains('https://example.com/plans', $locs);
+        $this->assertContains('https://example.com/pricing', $locs);
+        $this->assertContains('https://example.com/features', $locs);
+        $this->assertNotContains('https://example.com/invoices', $locs);
+        $this->assertNotContains('https://example.com/exports', $locs);
+        $this->assertNotContains('https://example.com/orders', $locs);
+    }
+
     public function test_the_built_in_exclusions_can_be_turned_off(): void
     {
         config()->set('sitemap-lite.routes.exclude_sensitive', false);

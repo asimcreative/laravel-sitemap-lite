@@ -4,6 +4,12 @@ All notable changes to `asimcreative/laravel-sitemap-lite` are documented in thi
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- A route that removes a private middleware with `->withoutMiddleware()` (for example a public `/pricing` page inside an `auth` group) is now listed. It was left out, because the removed middleware was still counted.
+
 ## 1.0.2 - 2026-12-21
 
 ### Fixed
